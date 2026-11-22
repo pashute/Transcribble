@@ -1,609 +1,93 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Transcribble v1.0.3 - משעתק לעברית</title>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-      background-color: #f4f6f9;
-      color: #1e293b;
-      max-width: 900px;
-      margin: 30px auto;
-      padding: 20px;
-      line-height: 1.6;
-    }
-    .container {
-      background: #fff;
-      padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-    }
-    h1 {
-      margin-top: 0;
-      font-size: 1.6rem;
-      color: #0f172a;
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 10px;
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      margin-bottom: 20px;
-      background: #f8fafc;
-      padding: 15px;
-      border-radius: 8px;
-      border: 1px solid #e2e8f0;
-    }
-    .control-group { display: flex; flex-direction: column; gap: 6px; }
-    .control-group[hidden] { display: none; }
-    label { font-weight: 600; font-size: 0.9rem; }
-    select, button {
-      padding: 8px 12px;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-      font-size: 0.95rem;
-      background: #fff;
-      cursor: pointer;
-    }
-    button.primary { background-color: #2563eb; color: white; border: none; font-weight: 600; }
-    button.primary:hover { background-color: #1d4ed8; }
-    button.secondary { background-color: #e2e8f0; color: #334155; border: none; }
-    button.secondary:hover { background-color: #cbd5e1; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
-    textarea {
-      width: 100%;
-      height: 260px;
-      padding: 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 1.25rem;
-      line-height: 1.8;
-      box-sizing: border-box;
-      resize: vertical;
-    }
-    #inputText[dir="ltr"] {
-      font-family: "Nyala", "Abyssinica SIL", "Noto Sans Ethiopic", serif;
-    }
-    #outputText {
-      background-color: #fcfdfe;
-      font-family: "David Libre", "Frank Ruhl Libre", "SBL Hebrew", serif;
-      font-size: 1.4rem;
-    }
-    .actions { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
-    .words { margin-top: 16px; line-height: 2.4; }
-    .word { padding: 2px 6px; margin: 2px; font-size: 1.1rem; }
-    .original { display: block; font-size: 0.8rem; color: #475569; }
-    .prefix { color: #64748b; border-inline-end: 1px solid #94a3b8; padding-inline-end: 3px; margin-inline-end: 3px; }
-    .dictionary { margin-top: 12px; padding: 12px; background: #f8fafc; border-radius: 8px; overflow-wrap: anywhere; }
-    .note { margin-top: 18px; font-size: 0.85rem; color: #64748b; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transcribble v1.0.4</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js" defer></script>
+  <script src="akkadian.js" defer></script>
+  <script src="transcription.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
-<div class="container">
-  <h1><bdi dir="ltr">Transcribble v1.0.3</bdi> — משעתק לעברית</h1>
-  <div class="controls">
-    <div class="control-group">
-      <label for="sourceLanguage">שפת המקור:</label>
-      <select id="sourceLanguage">
-        <option value="geez">געז</option>
-        <option value="amharic">אמהרית</option>
-        <option value="tigrinya">תיגרינית</option>
-        <option value="arabic">ערבית</option>
-        <option value="aramaic">ארמית (כתב סורי)</option>
-        <option value="syriac">סורית קלאסית</option>
+<div class="app">
+  <header>
+    <h1><bdi dir="ltr">Transcribble v1.0.4</bdi> <small>— <span data-i18n="header.tagline"></span></small></h1>
+    <div class="tools">
+      <button type="button" disabled data-i18n-title="header.avatar" data-i18n-aria-label="header.avatar">◯</button>
+      <select id="uiLanguage" data-i18n-aria-label="header.uiLanguage">
+        <option value="en">English</option><option value="he">עברית</option>
       </select>
-    </div>
-    <div class="control-group" id="systemGroup">
-      <label for="systemMode">שיטת מיפוי עיצורים:</label>
-      <select id="systemMode">
-        <option value="geez">אטימולוגי / געז (משמר ח׳, שׂ, צ׳, ק׳)</option>
-        <option value="amharic">פונטי / אמהרית מודרנית</option>
+      <select id="theme" data-i18n-aria-label="header.theme">
+        <option value="light" data-i18n="themes.light"></option>
+        <option value="dark" data-i18n="themes.dark"></option>
+        <option value="metal" data-i18n="themes.metal"></option>
+        <option value="pastel" data-i18n="themes.pastel"></option>
       </select>
+      <button id="settingsButton" type="button" data-i18n-title="header.settings" data-i18n-aria-label="header.settings">⚙</button>
     </div>
-    <div class="control-group" id="dictionaryGroup">
-      <label for="dictionarySource">מילון או מתרגם לחיפוש:</label>
-      <select id="dictionarySource"></select>
-    </div>
-    <div class="control-group">
-      <label for="direction">כיוון התעתיק:</label>
-      <select id="direction">
-        <option value="forward">לכתב עברי</option>
-        <option value="reverse">מעברית לכתב המקור (בקירוב)</option>
-      </select>
-    </div>
-  </div>
-  <div class="grid">
-    <div>
-      <label for="inputText" id="inputLabel">טקסט מקור (געז / אמהרית):</label>
-      <textarea id="inputText" dir="ltr" lang="gez" placeholder="הדבק כאן טקסט בכתב אתיופי (פידל)...">መጽሐፈ ኩፋሌ ወለደ ነገረ ሰማይ ወምድር</textarea>
-      <div class="actions">
-        <button class="secondary" id="sampleButton" type="button">טען דוגמה מספר היובלים (פרק א׳)</button>
-        <button class="secondary" id="clearButton" type="button">נקה</button>
+  </header>
+  <main>
+    <section>
+      <div class="controls">
+        <label><span data-i18n="controls.inputLanguage"></span>
+          <select id="sourceLanguage">
+            <option value="auto" data-i18n="languages.auto"></option>
+            <option value="geez" data-i18n="languages.geez"></option>
+            <option value="amharic" data-i18n="languages.amharic"></option>
+            <option value="tigrinya" data-i18n="languages.tigrinya"></option>
+            <option value="aramaic" data-i18n="languages.aramaic"></option>
+            <option value="arabic" data-i18n="languages.arabic"></option>
+            <option value="hebrew" data-i18n="languages.hebrew"></option>
+            <option value="akkadian" data-i18n="languages.akkadian"></option>
+          </select>
+        </label>
+        <label><span data-i18n="controls.method"></span>
+          <select id="systemMode">
+            <option value="amharic" data-i18n="methods.phonetic"></option>
+            <option value="geez" data-i18n="methods.etymological"></option>
+          </select>
+        </label>
+        <label><span data-i18n="controls.translator"></span><select id="dictionarySource"></select></label>
       </div>
-    </div>
-    <div>
-      <label for="outputText" id="outputLabel">תעתיק עברי ללא תנועות:</label>
-      <textarea id="outputText" dir="rtl" readonly></textarea>
+      <textarea id="inputText" dir="auto" data-i18n-placeholder="input.placeholder" data-i18n-aria-label="input.placeholder"></textarea>
+      <div class="actions"><button id="sampleButton" type="button" data-i18n="input.loadSample"></button></div>
+      <textarea id="outputText" dir="auto" readonly data-i18n-aria-label="table.transcript"></textarea>
       <div class="actions">
-        <button class="primary" id="copyButton" type="button">העתק תוצאה</button>
-        <span id="copyStatus" role="status"></span>
+        <button id="copyButton" class="primary" type="button" data-i18n="output.copy"></button>
+        <button id="translateButton" type="button" data-i18n="output.translate"></button>
       </div>
-    </div>
-  </div>
-  <div id="wordSection" class="words">
-    <strong>לחצו על תעתיק לחיפוש מילת המקור במילון שנבחר:</strong>
-    <div id="wordList"></div>
-    <div id="dictionary" class="dictionary" role="status">החיפוש דורש חיבור לאינטרנט.</div>
-  </div>
-  <div class="note">
-    התעתיק אינו כולל סימני תנועות. סימנים המבחינים בין עיצורים, כגון שׂ ו־פּ, נשמרים.
-    תווים שאינם נתמכים נשארים ללא שינוי. תחיליות אפשריות מודגשות בנפרד לצורכי המחשה בלבד; אין בכך זיהוי ודאי של שורש.
-    התעתיק ההפוך הוא קירוב בלבד ואינו משחזר תנועות או איות מקורי.
-    <br>
-    <strong>מקרא סימני פיסוק בגעז:</strong> <code>፡</code> מומר לרווח |
-    <code>።</code> לנקודה | <code>፣</code> לפסיק.
-  </div>
+      <p id="status" role="status"></p>
+    </section>
+    <section>
+      <div class="controls">
+        <label><span data-i18n="controls.to"></span>
+          <select id="targetLanguage">
+            <option value="he" data-i18n="languages.hebrew"></option>
+            <option value="en" data-i18n="languages.english"></option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th data-i18n="table.transcript"></th><th data-i18n="table.translit"></th>
+            <th data-i18n="table.translate"></th><th data-i18n="table.etymology"></th>
+            <th data-i18n="table.similar"></th>
+          </tr></thead>
+          <tbody id="wordList"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 </div>
-<script>
-  const consonantRows = {
-    0x1200: { geez: "ה", amharic: "ה" },
-    0x1208: { geez: "ל", amharic: "ל" },
-    0x1210: { geez: "ח", amharic: "ח" },
-    0x1218: { geez: "מ", amharic: "מ" },
-    0x1220: { geez: "שׂ", amharic: "ס" },
-    0x1228: { geez: "ר", amharic: "ר" },
-    0x1230: { geez: "ס", amharic: "ס" },
-    0x1238: { geez: "שׁ", amharic: "שׁ" },
-    0x1240: { geez: "ק", amharic: "ק" },
-    0x1250: { geez: "ק׳", amharic: "ק׳" },
-    0x1260: { geez: "ב", amharic: "ב" },
-    0x1268: { geez: "ו", amharic: "ו" },
-    0x1270: { geez: "ת", amharic: "ת" },
-    0x1278: { geez: "צ׳", amharic: "צ׳" },
-    0x1280: { geez: "ח׳", amharic: "ח" },
-    0x1290: { geez: "נ", amharic: "נ" },
-    0x1298: { geez: "נ׳", amharic: "נ׳" },
-    0x12A0: { geez: "א", amharic: "א" },
-    0x12A8: { geez: "כ", amharic: "כ" },
-    0x12B8: { geez: "כ׳", amharic: "ח" },
-    0x12C8: { geez: "ו", amharic: "ו" },
-    0x12D0: { geez: "ע", amharic: "א" },
-    0x12D8: { geez: "ז", amharic: "ז" },
-    0x12E0: { geez: "ז׳", amharic: "ז׳" },
-    0x12E8: { geez: "י", amharic: "י" },
-    0x12F0: { geez: "ד", amharic: "ד" },
-    0x12F8: { geez: "ד׳", amharic: "ג׳" },
-    0x1300: { geez: "ג׳", amharic: "ג׳" },
-    0x1308: { geez: "ג", amharic: "ג" },
-    0x1318: { geez: "ג׳", amharic: "ג׳" },
-    0x1320: { geez: "ט", amharic: "ט" },
-    0x1328: { geez: "צ׳", amharic: "צ׳" },
-    0x1330: { geez: "פ׳", amharic: "פ׳" },
-    0x1338: { geez: "צ", amharic: "צ" },
-    0x1340: { geez: "צ׳", amharic: "צ" },
-    0x1348: { geez: "פ", amharic: "פ" },
-    0x1350: { geez: "פּ", amharic: "פּ" }
-  };
-  const punctuation = {
-    0x1361: " ", 0x1362: ".", 0x1363: ",", 0x1364: ";",
-    0x1365: ":", 0x1366: ":", 0x1367: "?", 0x1368: "¶"
-  };
-  const arabicLetters = {
-    "ا": "א", "أ": "א", "إ": "א", "آ": "א", "ٱ": "א", "ء": "א",
-    "ؤ": "ו", "ئ": "י", "ب": "ב", "ت": "ת", "ث": "ת׳", "ج": "ג׳",
-    "ح": "ח", "خ": "ח׳", "د": "ד", "ذ": "ד׳", "ر": "ר", "ز": "ז",
-    "س": "ס", "ش": "שׁ", "ص": "צ", "ض": "צ׳", "ط": "ט", "ظ": "ט׳",
-    "ع": "ע", "غ": "ע׳", "ف": "פ", "ق": "ק", "ك": "כ", "ل": "ל",
-    "م": "מ", "ن": "נ", "ه": "ה", "ة": "ה", "و": "ו", "ي": "י", "ى": "א"
-  };
-  const arabicPunctuation = { "،": ",", "؛": ";", "؟": "?" };
-  const syriacLetters = {
-    "ܐ": "א", "ܒ": "ב", "ܓ": "ג", "ܕ": "ד", "ܗ": "ה", "ܘ": "ו",
-    "ܙ": "ז", "ܚ": "ח", "ܛ": "ט", "ܝ": "י", "ܟ": "כ", "ܠ": "ל",
-    "ܡ": "מ", "ܢ": "נ", "ܣ": "ס", "ܥ": "ע", "ܦ": "פ", "ܨ": "צ",
-    "ܩ": "ק", "ܪ": "ר", "ܫ": "שׁ", "ܬ": "ת"
-  };
-  const languages = {
-    geez: { label: "געז", script: "ethiopic", lang: "gez", heading: "Ge'ez", sample: "ዝንቱ ፡ ነገረ ፡ ኩፋሌ ፡ መዋዕለ ፡ ሕግ ፡ ወስምዕ ፡ ለግብረ ፡ ዓመታት ፡ በበሱባዔሆሙ ፡ ወበበኢዮቤልዎሙ ፡ በኵሉ ፡ ዓመታተ ፡ ዓለም ፡ በከመ ፡ ተናገሮ ፡ እግዚአብሔር ፡ ለሙሴ ፡ በደብረ ፡ ሲና ።" },
-    amharic: { label: "אמהרית", script: "ethiopic", lang: "am", heading: "Amharic", sample: "ሰላም ዓለም" },
-    tigrinya: { label: "תיגרינית", script: "ethiopic", lang: "ti", heading: "Tigrinya", sample: "ሰላም ዓለም" },
-    arabic: { label: "ערבית", script: "arabic", lang: "ar", heading: "Arabic", sample: "السَّلَامُ عَلَيْكُمْ" },
-    aramaic: { label: "ארמית", script: "syriac", lang: "arc", heading: "Aramaic", sample: "ܫܠܡܐ" },
-    syriac: { label: "סורית קלאסית", script: "syriac", lang: "syc", heading: "Classical Syriac", sample: "ܫܠܡܐ" }
-  };
-  const dictionaries = {
-    googleAmharic: { label: "Google Translate (אמהרית לעברית)", url: word => "https://translate.google.com/?" + new URLSearchParams({ sl: "am", tl: "he", text: word, op: "translate" }) },
-    english: { label: "Wiktionary (English)", url: word => "https://en.wiktionary.org/wiki/" + encodeURIComponent(word) },
-    amharic: { label: "AmharicPro (אמהרית)", url: word => "https://www.amharicpro.com/index.php?dr=101&searchkey=" + encodeURIComponent(word) },
-    amharicWiktionary: { label: "Wiktionary (አማርኛ)", url: word => "https://am.wiktionary.org/wiki/" + encodeURIComponent(word) },
-    tigrinyaWiktionary: { label: "Wiktionary (ትግርኛ)", url: word => "https://ti.wiktionary.org/wiki/" + encodeURIComponent(word) },
-    arabicWiktionary: { label: "Wiktionary (العربية)", url: word => "https://ar.wiktionary.org/wiki/" + encodeURIComponent(word) }
-  };
-  const dictionariesByLanguage = {
-    geez: ["googleAmharic", "english"],
-    amharic: ["amharic", "amharicWiktionary", "english"],
-    tigrinya: ["tigrinyaWiktionary", "english"],
-    arabic: ["arabicWiktionary", "english"],
-    aramaic: ["english"],
-    syriac: ["english"]
-  };
-  const finals = { "כ": "ך", "מ": "ם", "נ": "ן", "פ": "ף", "צ": "ץ" };
-  const input = document.getElementById("inputText");
-  const output = document.getElementById("outputText");
-  const system = document.getElementById("systemMode");
-  const sourceLanguage = document.getElementById("sourceLanguage");
-  const direction = document.getElementById("direction");
-  const systemGroup = document.getElementById("systemGroup");
-  const dictionaryGroup = document.getElementById("dictionaryGroup");
-  const dictionarySource = document.getElementById("dictionarySource");
-  const inputLabel = document.getElementById("inputLabel");
-  const outputLabel = document.getElementById("outputLabel");
-  const wordSection = document.getElementById("wordSection");
-  const wordList = document.getElementById("wordList");
-  const dictionary = document.getElementById("dictionary");
-  const sampleButton = document.getElementById("sampleButton");
-  const copyStatus = document.getElementById("copyStatus");
-  let lookupVersion = 0;
-
-  function transcribe(text, mode) {
-    let result = "";
-    for (const character of text) {
-      const code = character.codePointAt(0);
-      if (punctuation[code] !== undefined) {
-        result += punctuation[code];
-      } else if (code >= 0x1200 && code <= 0x1357 && consonantRows[code - code % 8]) {
-        result += consonantRows[code - code % 8][mode];
-      } else {
-        result += character;
-      }
-    }
-    return result.replace(/([כמנפצ])(?=[\s.,;:?!]|$)/g, letter => finals[letter]);
-  }
-
-  function transcribeArabic(text) {
-    let result = "";
-    const normalized = text.replace(/[\u0621-\u064a][\u064b-\u065f]*/gu, part => part.normalize("NFC"));
-    for (const character of normalized) {
-      if (/[\u0610-\u061a\u064b-\u065f\u0670]/u.test(character) || character === "ـ") {
-        continue;
-      }
-      result += arabicLetters[character] ?? arabicPunctuation[character] ?? character;
-    }
-    return result.replace(/([כמנפצ])(?=׳?(?:[^\p{L}\p{M}׳]|$))/gu, letter => finals[letter]);
-  }
-
-  function transcribeSyriac(text) {
-    let result = "";
-    for (const character of text) {
-      if (/[\u0730-\u074a]/u.test(character)) continue;
-      result += syriacLetters[character] ?? character;
-    }
-    return result.replace(/([כמנפצ])(?=[^\p{L}\p{M}]|$)/gu, letter => finals[letter]);
-  }
-
-  function convertForward(text, language) {
-    const script = languages[language].script;
-    if (script === "arabic") return transcribeArabic(text);
-    if (script === "syriac") return transcribeSyriac(text);
-    return transcribe(text, system.value);
-  }
-
-  function reverseTranscribe(text, language, mode) {
-    const mapping = {};
-    const script = languages[language].script;
-    if (script !== "ethiopic") {
-      const letters = script === "arabic" ? arabicLetters : syriacLetters;
-      for (const [source, target] of Object.entries(letters)) {
-        if (!(target in mapping)) mapping[target] = source;
-      }
-    } else {
-      for (const [base, row] of Object.entries(consonantRows)) {
-        if (!(row[mode] in mapping)) mapping[row[mode]] = String.fromCodePoint(Number(base) + 5);
-      }
-      mapping["ו"] = "ው";
-    }
-    mapping["ש"] = mapping["שׁ"];
-    mapping["פ"] = script === "arabic" ? "ف" : script === "syriac" ? "ܦ" : "ፍ";
-    const normalFinals = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
-    const cleaned = text.normalize("NFC").replace(/[\u05b0-\u05bb\u05bd\u05bf\u05c7]/gu, "");
-    return cleaned.replace(/[\u05d0-\u05ea][\u05bc\u05c1\u05c2]*[׳']?/gu, cluster => {
-      const base = normalFinals[cluster[0]] || cluster[0];
-      const key = base + cluster.slice(1).replace("'", "׳");
-      if (mapping[key] !== undefined) return mapping[key];
-      return mapping[base] !== undefined ? mapping[base] + cluster.slice(1) : cluster;
-    });
-  }
-
-  function splitPrefix(word, language) {
-    const script = languages[language].script;
-    const prefixes = script === "arabic" ? "ولب" : script === "ethiopic" ? "ወለበ" : "";
-    const chars = Array.from(word);
-    let remaining = chars.filter(char => /\p{L}/u.test(char)).length;
-    let end = 0;
-    while (end < chars.length && prefixes.includes(chars[end]) && remaining > 3) {
-      end++;
-      remaining--;
-      while (end < chars.length && /\p{M}/u.test(chars[end])) end++;
-    }
-    return [chars.slice(0, end).join(""), chars.slice(end).join("")];
-  }
-
-  function parseWiktionary(wikitext, language) {
-    const heading = languages[language].heading;
-    const sections = wikitext.split(/^==([^=\n]+)==\s*$/m);
-    const entries = { found: false, roots: [], hebrew: [], arabic: [] };
-    for (let i = 1; i < sections.length; i += 2) {
-      if (sections[i].trim() !== heading) continue;
-      entries.found = true;
-      const section = sections[i + 1];
-      for (const match of section.matchAll(/\{\{cog\|(he|ar)\|([^|{}]+)(?:\|[^{}]*)?\}\}/gu)) {
-        const word = match[2].trim();
-        if (/^[\p{Script=Hebrew}\p{Script=Arabic}\p{M}׳״ -]+$/u.test(word)) {
-          entries[match[1] === "he" ? "hebrew" : "arabic"].push(word);
-        }
-      }
-      for (const match of section.matchAll(/\{\{ar-root\|([^{}]+)\}\}/gu)) {
-        const parts = match[1].split("|").filter(part => !part.includes("=")).map(part => part.trim());
-        if (parts.length && parts.every(part => /^[\p{Script=Arabic}\p{M} -]+$/u.test(part))) {
-          entries.roots.push(parts.join(" "));
-        }
-      }
-    }
-    for (const key of ["roots", "hebrew", "arabic"]) entries[key] = [...new Set(entries[key])];
-    return entries;
-  }
-
-  function lookupTitle(word, language) {
-    return languages[language].script === "arabic"
-      ? word.replace(/[\u0621-\u064a][\u064b-\u065f]*/gu, part => part.normalize("NFC"))
-        .replace(/[\u0610-\u061a\u064b-\u065f\u0670ـ]/gu, "")
-      : word;
-  }
-
-  function openDictionary(word, language) {
-    const selected = dictionaries[dictionarySource.value];
-    if (dictionarySource.value === "english") {
-      return lookupWord(word, language, selected);
-    }
-    lookupVersion++;
-    const lookup = dictionarySource.value === "googleAmharic" ? splitPrefix(word, language)[1] : lookupTitle(word, language);
-    const url = selected.url(lookup);
-    dictionary.textContent = `${languages[language].label} — ${word}: ${selected.label}. ` +
-      (lookup !== word && dictionarySource.value === "googleAmharic" ? `נשלח ללא תחילית אפשרית: ${lookup}. ` : "");
-    const link = document.createElement("a");
-    link.href = url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = dictionarySource.value === "googleAmharic" ? "פתיחה ב-Google Translate" : "פתיחת מילת המקור במילון";
-    dictionary.appendChild(link);
-    link.click();
-  }
-
-  function appendGeezAlternatives(word) {
-    const alternatives = document.createElement("p");
-    alternatives.textContent = "אפשר לחפש את מילת המקור או לעיין במילוני געז נוספים: ";
-    const links = [
-      ["חיפוש ב-Wiktionary", "https://en.wiktionary.org/w/index.php?" +
-        new URLSearchParams({ title: "Special:Search", search: word, fulltext: "1" })],
-      ["Beta maṣāḥǝft / Dillmann", "https://betamasaheft.eu/Dillmann/"],
-      ["Leslau, Comparative Dictionary of Ge'ez", "https://archive.org/details/leslau-comparative-dictionary-of-geez-1987"]
-    ];
-    for (const [index, [text, url]] of links.entries()) {
-      if (index) alternatives.appendChild(document.createTextNode(" | "));
-      const link = document.createElement("a");
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = text;
-      alternatives.appendChild(link);
-    }
-    dictionary.appendChild(alternatives);
-  }
-
-  async function lookupWord(word, language, selected) {
-    const version = ++lookupVersion;
-    const label = languages[language].label;
-    dictionary.textContent = `${label} — ${word}: מחפש ב-${selected.label}…`;
-    const title = lookupTitle(word, language);
-    const params = new URLSearchParams({
-      action: "query", prop: "revisions", rvprop: "content", rvslots: "main",
-      titles: title, redirects: "1", format: "json", formatversion: "2", origin: "*"
-    });
-    try {
-      async function getPage() {
-        const response = await fetch("https://en.wiktionary.org/w/api.php?" + params);
-        if (!response.ok) throw new Error("Wiktionary request failed");
-        const data = await response.json();
-        if (data.error) throw new Error(data.error.info || "Wiktionary API error");
-        return data.query?.pages?.[0];
-      }
-      let page = await getPage();
-      if (!page) throw new Error("Invalid Wiktionary response");
-      const unpointed = title.replace(/[\u0730-\u074a]/gu, "");
-      if (page.missing && languages[language].script === "syriac" && unpointed !== title) {
-        params.set("titles", unpointed);
-        page = await getPage();
-        if (!page) throw new Error("Invalid Wiktionary response");
-      }
-      if (version !== lookupVersion) return;
-      const content = page.revisions?.[0]?.slots?.main?.content;
-      if (typeof content !== "string") {
-        if (!page.missing) throw new Error("Missing Wiktionary content");
-        dictionary.textContent = `${label} — ${word}: לא נמצאה רשומה למילה זו ב-${selected.label}.`;
-        if (language === "geez") appendGeezAlternatives(word);
-        return;
-      }
-      const entries = parseWiktionary(content, language);
-      dictionary.textContent = `${label} — ${word}: ` + (!entries.found
-        ? `לא נמצאה רשומה בשפה שנבחרה ב-${selected.label}.`
-        : "שורש ערבי מתועד: " + (entries.roots.join(", ") || "לא נמצא") +
-        " | מילים קרובות בעברית: " + (entries.hebrew.join(", ") || "לא נמצאו") +
-        " | מילים קרובות בערבית: " + (entries.arabic.join(", ") || "לא נמצאו") +
-        ". מילים קרובות אינן בהכרח תרגומים; ייתכן שהרשומה מכילה מידע נוסף.") + " ";
-      const link = document.createElement("a");
-      link.href = selected.url(page.title) +
-        "#" + encodeURIComponent(languages[language].heading.replaceAll(" ", "_"));
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "לרשומה בשפת המקור בוויקימילון";
-      dictionary.appendChild(link);
-      if (!entries.found) {
-        if (language === "geez") appendGeezAlternatives(word);
-        return;
-      }
-
-      try {
-        const parseParams = new URLSearchParams({
-          action: "parse", page: page.title, prop: "sections", format: "json", formatversion: "2", origin: "*"
-        });
-        const sectionsResponse = await fetch("https://en.wiktionary.org/w/api.php?" + parseParams);
-        if (!sectionsResponse.ok) throw new Error("Section request failed");
-        const sectionsData = await sectionsResponse.json();
-        if (sectionsData.error || !sectionsData.parse?.sections) throw new Error("Invalid sections response");
-        const section = sectionsData.parse.sections.find(item =>
-          Number(item.level) === 2 && item.line === languages[language].heading);
-        if (!section) throw new Error("Language section not found");
-        parseParams.set("prop", "text");
-        parseParams.set("section", section.index);
-        const textResponse = await fetch("https://en.wiktionary.org/w/api.php?" + parseParams);
-        if (!textResponse.ok) throw new Error("Definition request failed");
-        const textData = await textResponse.json();
-        if (textData.error || typeof textData.parse?.text !== "string") throw new Error("Invalid definition response");
-        if (version !== lookupVersion) return;
-        const parsed = new DOMParser().parseFromString(textData.parse.text, "text/html");
-        const definitions = Array.from(parsed.querySelectorAll("ol > li"))
-          .filter(item => !item.parentElement.closest("li"))
-          .slice(0, 5)
-          .map(item => {
-            const copy = item.cloneNode(true);
-            copy.querySelectorAll("ul, ol").forEach(child => child.remove());
-            return copy.textContent.trim();
-          }).filter(Boolean);
-        const definitionText = document.createElement("p");
-        definitionText.textContent = definitions.length
-          ? "הגדרות מוויקימילון (באנגלית): " + definitions.join(" | ")
-          : "לא נמצאו הגדרות להצגה; ניתן לעיין ברשומה המלאה.";
-        dictionary.appendChild(definitionText);
-      } catch (error) {
-        if (version !== lookupVersion) return;
-        const message = document.createElement("p");
-        message.textContent = "לא ניתן לטעון הגדרות; אפשר לעיין ברשומה בקישור.";
-        dictionary.appendChild(message);
-      }
-    } catch (error) {
-      if (version === lookupVersion) {
-        dictionary.textContent = `${label} — ${word}: החיפוש ב-${selected.label} נכשל. בדקו את החיבור לאינטרנט ונסו שוב.`;
-      }
-    }
-  }
-
-  function updateWords() {
-    lookupVersion++;
-    wordList.replaceChildren();
-    dictionary.textContent = "החיפוש דורש חיבור לאינטרנט.";
-    const language = sourceLanguage.value;
-    const script = languages[language].script;
-    const matches = input.value.match(/[\p{L}\p{M}]+/gu) || [];
-    for (const word of matches) {
-      const sourcePattern = script === "arabic" ? /[\u0621-\u064a]/u
-        : script === "syriac" ? /[\u0710-\u072f]/u : /[\u1200-\u1357]/u;
-      if (!sourcePattern.test(word)) continue;
-      const [prefix, stem] = splitPrefix(word, language);
-      const convert = value => convertForward(value, language);
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "word";
-      if (prefix) {
-        const prefixSpan = document.createElement("span");
-        prefixSpan.className = "prefix";
-        prefixSpan.textContent = convert(prefix);
-        button.appendChild(prefixSpan);
-      }
-      button.appendChild(document.createTextNode(convert(stem)));
-      const original = document.createElement("span");
-      original.className = "original";
-      original.lang = languages[language].lang;
-      original.dir = script === "ethiopic" ? "ltr" : "rtl";
-      original.textContent = word;
-      button.appendChild(original);
-      button.title = word;
-      button.addEventListener("click", () => openDictionary(word, language));
-      wordList.appendChild(button);
-    }
-  }
-
-  function updateOutput() {
-    if (direction.value === "reverse") {
-      output.value = reverseTranscribe(input.value, sourceLanguage.value, system.value);
-      lookupVersion++;
-    } else {
-      output.value = convertForward(input.value, sourceLanguage.value);
-      updateWords();
-    }
-    copyStatus.textContent = "";
-  }
-  input.addEventListener("input", updateOutput);
-  system.addEventListener("change", updateOutput);
-  function updateControls() {
-    const language = languages[sourceLanguage.value];
-    const ethiopic = language.script === "ethiopic";
-    const reverse = direction.value === "reverse";
-    systemGroup.hidden = !ethiopic;
-    dictionaryGroup.hidden = reverse;
-    wordSection.hidden = reverse;
-    input.dir = reverse || !ethiopic ? "rtl" : "ltr";
-    input.lang = reverse ? "he" : language.lang;
-    output.dir = reverse && ethiopic ? "ltr" : "rtl";
-    inputLabel.textContent = reverse ? "טקסט מקור בעברית:" : `טקסט מקור (${language.label}):`;
-    outputLabel.textContent = reverse ? "תעתיק מקור בקירוב:" : "תעתיק עברי ללא תנועות:";
-    input.placeholder = reverse ? "הדבק כאן טקסט בעברית..." : `הדבק כאן טקסט ב${language.label}...`;
-    sampleButton.textContent = reverse ? "טען דוגמה בעברית" : `טען דוגמה ב${language.label}`;
-    updateOutput();
-  }
-  function updateDictionaryChoices() {
-    dictionarySource.replaceChildren();
-    for (const id of dictionariesByLanguage[sourceLanguage.value]) {
-      const option = document.createElement("option");
-      option.value = id;
-      option.textContent = dictionaries[id].label;
-      dictionarySource.appendChild(option);
-    }
-    dictionarySource.value = dictionariesByLanguage[sourceLanguage.value][0];
-  }
-  sourceLanguage.addEventListener("change", () => {
-    updateDictionaryChoices();
-    updateControls();
-  });
-  dictionarySource.addEventListener("change", updateWords);
-  direction.addEventListener("change", updateControls);
-  sampleButton.addEventListener("click", () => {
-    input.value = direction.value === "reverse" ? "שלום עולם" : languages[sourceLanguage.value].sample;
-    updateDictionaryChoices();
-    updateControls();
-  });
-  document.getElementById("clearButton").addEventListener("click", () => {
-    input.value = "";
-    updateControls();
-  });
-  document.getElementById("copyButton").addEventListener("click", async () => {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(output.value);
-      } else {
-        output.select();
-        if (!document.execCommand("copy")) throw new Error("Copy failed");
-      }
-      copyStatus.textContent = "התוצאה הועתקה.";
-    } catch (error) {
-      copyStatus.textContent = "ההעתקה נכשלה. אפשר לסמן ולהעתיק את התוצאה ידנית.";
-    }
-  });
-  updateDictionaryChoices();
-  updateOutput();
-</script>
+<dialog id="settingsDialog">
+  <form method="dialog">
+    <h2 data-i18n="header.settings"></h2>
+    <label><input id="doubleVowels" type="checkbox"> <span data-i18n="settings.arabiziLongVowels"></span></label>
+    <div class="actions"><button data-i18n="settings.close"></button></div>
+  </form>
+</dialog>
 </body>
 </html>

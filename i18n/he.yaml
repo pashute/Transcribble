@@ -66,6 +66,16 @@ table:
   similar: דומים
   empty: "—"
 
+grammar:
+  noun: שם עצם
+  verb: פועל
+  adjective: שם תואר
+  adverb: תואר הפועל
+  pronoun: כינוי
+  preposition: מילת יחס
+  conjunction: מילת חיבור
+  participle: בינוני
+
 abbrev:
   gz: געז
   am: אמהרית
@@ -82,6 +92,7 @@ abbrev:
 
 settings:
   arabiziLongVowels: "ערביזי: הכפלת תנועות ארוכות (ā → aa)"
+  close: סגור
 
 messages:
   needsInternet: החיפוש דורש חיבור לאינטרנט.
@@ -89,3 +100,4 @@ messages:
   notFound: "לא נמצאה רשומה ב־{source}."
   lookupFailed: "החיפוש ב־{source} נכשל. בדקו את החיבור ונסו שוב."
   wordCopied: "המילה {word} הועתקה — הדביקו אותה בחיפוש."
+  loadFailed: "לא ניתן לטעון את קובצי הממשק או העיצוב. בדקו את החיבור וטענו מחדש."

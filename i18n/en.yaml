@@ -65,6 +65,16 @@ table:
   similar: Similar
   empty: "—"
 
+grammar:
+  noun: noun
+  verb: verb
+  adjective: adjective
+  adverb: adverb
+  pronoun: pronoun
+  preposition: preposition
+  conjunction: conjunction
+  participle: participle
+
 abbrev:
   gz: Ge'ez
   am: Amharic
@@ -81,6 +91,7 @@ abbrev:
 
 settings:
   arabiziLongVowels: "Arabizi: double long vowels (ā → aa)"
+  close: Close
 
 messages:
   needsInternet: Lookup needs an internet connection.
@@ -88,3 +99,4 @@ messages:
   notFound: "No entry found in {source}."
   lookupFailed: "Lookup in {source} failed. Check your connection and try again."
   wordCopied: "{word} copied — paste it into the search box."
+  loadFailed: "Could not load interface or theme files. Check your connection and reload."
